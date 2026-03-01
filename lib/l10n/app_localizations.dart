@@ -73,12 +73,29 @@ class AppLocalizations {
       'contactUs': 'Contact Us',
       'share': 'Share',
 
-      /// ✅ SUBSCRIPTION FIX
+      /// ✅ SUBSCRIPTION
       'noPlans': 'No plans available',
       'choosePlan': 'Choose Plan',
       'subscribe': 'Subscribe',
       'failedLoad': 'Failed to load',
       'somethingWrong': 'Something went wrong',
+      'subscriptionPlans': 'Subscription Plans',
+      'detail': 'Detail',
+      'billingInformation': 'Billing Information',
+      'plan': 'Plan',
+      'amountPaid': 'Amount Paid',
+      'nextBillingDate': 'Next Billing Date',
+      'description': 'Description',
+      'plan1Month': '1 Month',
+      'plan6Months': '6 Months',
+      'plan1Year': '1 Year',
+      'days30': '30 Days',
+      'days180': '180 Days',
+      'days365': '365 Days',
+      'descFramesCount': 'Number of frames (5 Design frames)',
+      'descImportantDays': 'Important days & events',
+      'descWhatsappStatus': 'Daily WhatsApp status',
+      'descUnlimitedDownloads': 'Unlimited downloads',
     },
 
     'ta': {
@@ -139,12 +156,29 @@ class AppLocalizations {
       'contactUs': 'தொடர்பு கொள்ள',
       'share': 'பகிர்',
 
-      /// ✅ SUBSCRIPTION FIX
+      /// ✅ SUBSCRIPTION
       'noPlans': 'திட்டங்கள் இல்லை',
       'choosePlan': 'திட்டத்தை தேர்வு செய்க',
       'subscribe': 'சந்தா செய்க',
       'failedLoad': 'ஏற்ற முடியவில்லை',
       'somethingWrong': 'ஏதோ தவறு ஏற்பட்டது',
+      'subscriptionPlans': 'சந்தா திட்டங்கள்',
+      'detail': 'விவரம்',
+      'billingInformation': 'பில்லிங் தகவல்',
+      'plan': 'திட்டம்',
+      'amountPaid': 'செலுத்திய தொகை',
+      'nextBillingDate': 'அடுத்த பில் தேதி',
+      'description': 'விளக்கம்',
+      'plan1Month': '1 மாதம்',
+      'plan6Months': '6 மாதம்',
+      'plan1Year': '1 ஆண்டு',
+      'days30': '30 நாட்கள்',
+      'days180': '180 நாட்கள்',
+      'days365': '365 நாட்கள்',
+      'descFramesCount': 'பிரேம்கள் எண்ணிக்கை (5 Design பிரேம்கள்)',
+      'descImportantDays': 'முக்கியமான நாட்கள் & நிகழ்வு',
+      'descWhatsappStatus': 'தினசரி WhatsApp ஸ்டேட்டஸ்',
+      'descUnlimitedDownloads': 'எண்ணற்ற பதிவிறக்கங்கள்',
     },
   };
 
@@ -214,6 +248,23 @@ class AppLocalizations {
   String get subscribe => _text('subscribe');
   String get failedLoad => _text('failedLoad');
   String get somethingWrong => _text('somethingWrong');
+  String get subscriptionPlans => _text('subscriptionPlans');
+  String get detail => _text('detail');
+  String get billingInformation => _text('billingInformation');
+  String get plan => _text('plan');
+  String get amountPaid => _text('amountPaid');
+  String get nextBillingDate => _text('nextBillingDate');
+  String get description => _text('description');
+  String get plan1Month => _text('plan1Month');
+  String get plan6Months => _text('plan6Months');
+  String get plan1Year => _text('plan1Year');
+  String get days30 => _text('days30');
+  String get days180 => _text('days180');
+  String get days365 => _text('days365');
+  String get descFramesCount => _text('descFramesCount');
+  String get descImportantDays => _text('descImportantDays');
+  String get descWhatsappStatus => _text('descWhatsappStatus');
+  String get descUnlimitedDownloads => _text('descUnlimitedDownloads');
 }
 
 class _AppLocalizationsDelegate

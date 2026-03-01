@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:tvk_poster/core/constants/app_color_constants.dart';
 import 'package:tvk_poster/data/models/subscription_model.dart';
+import 'package:tvk_poster/l10n/app_localizations.dart';
 
 class SubscriptionPlanCard extends StatelessWidget {
   final SubscriptionPlan plan;
@@ -17,31 +18,76 @@ class SubscriptionPlanCard extends StatelessWidget {
     required this.onChoose,
   });
 
-  // ✅ Convert Month / Year properly to Days
-  String _formatDays(String value) {
-    final lower = value.toLowerCase().trim();
+  /// Plan type from API totalDays (supports Tamil மாதம்/ஆண்டு, English month/year, or 30/180/365).
+  static int? planDays(SubscriptionPlan plan) {
+    final raw = plan.totalDays.trim();
+    final lower = raw.toLowerCase();
+    final hasMonth = lower.contains('month') || raw.contains('மாத');
+    final hasYear = lower.contains('year') || raw.contains('ஆண்டு');
+    if (raw.contains('30') || (lower.contains('1') && hasMonth && !lower.contains('6'))) return 30;
+    if (raw.contains('180') || (lower.contains('6') && hasMonth)) return 180;
+    if (raw.contains('365') || hasYear) return 365;
+    return null;
+  }
 
-    if (lower.contains("1") && lower.contains("month")) {
-      return "30 Days";
-    } else if (lower.contains("6") && lower.contains("month")) {
-      return "180 Days";
-    } else if (lower.contains("1") && lower.contains("year")) {
-      return "365 Days";
-    }
+  /// Localized plan name for bottom bar / anywhere.
+  static String displayName(BuildContext context, SubscriptionPlan plan) {
+    final days = planDays(plan);
+    final lang = AppLocalizations.of(context);
+    if (days == 30) return lang.plan1Month;
+    if (days == 180) return lang.plan6Months;
+    if (days == 365) return lang.plan1Year;
+    return plan.subcriptionName;
+  }
 
-    // If backend already sends 30 / 180 / 365
-    if (lower == "30") return "30 Days";
-    if (lower == "180") return "180 Days";
-    if (lower == "365") return "365 Days";
+  /// Localized duration for bottom bar / anywhere.
+  static String displayDuration(BuildContext context, SubscriptionPlan plan) {
+    final days = planDays(plan);
+    final lang = AppLocalizations.of(context);
+    if (days == 30) return lang.days30;
+    if (days == 180) return lang.days180;
+    if (days == 365) return lang.days365;
+    return plan.totalDays;
+  }
 
-    return value;
+  int? _planDays(SubscriptionPlan plan) => SubscriptionPlanCard.planDays(plan);
+  String _localizedPlanName(BuildContext context, int? days) {
+    final lang = AppLocalizations.of(context);
+    if (days == 30) return lang.plan1Month;
+    if (days == 180) return lang.plan6Months;
+    if (days == 365) return lang.plan1Year;
+    return '';
+  }
+  String _localizedDuration(BuildContext context, int? days) {
+    final lang = AppLocalizations.of(context);
+    if (days == 30) return lang.days30;
+    if (days == 180) return lang.days180;
+    if (days == 365) return lang.days365;
+    return '';
+  }
+
+  /// Map API description (Tamil or English) to localized text so app language is respected.
+  static String localizedDescription(BuildContext context, String desc) {
+    final t = desc.trim().toLowerCase();
+    final lang = AppLocalizations.of(context);
+    // Match Tamil or English keywords for each known feature
+    if (t.contains('பிரேம்கள்') || (t.contains('frame') && (t.contains('design') || t.contains('5')))) return lang.descFramesCount;
+    if (t.contains('முக்கியமான') || t.contains('நிகழ்வு') || (t.contains('important') && t.contains('day')) || t.contains('event')) return lang.descImportantDays;
+    if (t.contains('whatsapp') || t.contains('ஸ்டேட்டஸ்')) return lang.descWhatsappStatus;
+    if (t.contains('பதிவிறக்க') || t.contains('எண்ணற்ற') || t.contains('download') || t.contains('unlimited')) return lang.descUnlimitedDownloads;
+    return desc.trim();
   }
 
   @override
   Widget build(BuildContext context) {
+    final planDays = _planDays(plan);
+    final displayName = planDays != null ? _localizedPlanName(context, planDays) : plan.subcriptionName;
+    final displayDuration = planDays != null ? _localizedDuration(context, planDays) : plan.totalDays;
+
     bool isPremium =
         plan.subcriptionName.toLowerCase().contains('standard') ||
-            plan.totalDays.contains('365');
+            plan.totalDays.contains('365') ||
+            planDays == 365;
 
     final double increasedPrice = double.parse(plan.price) * 1.3;
 
@@ -97,7 +143,7 @@ class SubscriptionPlanCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        plan.subcriptionName,
+                        displayName,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -105,10 +151,8 @@ class SubscriptionPlanCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-
-                      // ✅ Correct Days Display Here
                       Text(
-                        _formatDays(plan.totalDays),
+                        displayDuration,
                         style: TextStyle(
                           fontSize: 14,
                           color: isSelected
@@ -180,7 +224,7 @@ class SubscriptionPlanCard extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        desc.trim(),
+                        SubscriptionPlanCard.localizedDescription(context, desc),
                         style: TextStyle(
                           fontSize: 14,
                           color: isSelected
@@ -209,9 +253,9 @@ class SubscriptionPlanCard extends StatelessWidget {
                   ),
                   elevation: 0,
                 ),
-                child: const Text(
-                  'Choose Plan',
-                  style: TextStyle(
+                child: Text(
+                  AppLocalizations.of(context).choosePlan,
+                  style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                   ),

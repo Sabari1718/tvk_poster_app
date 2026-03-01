@@ -85,9 +85,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: BlocBuilder<HomeBloc, HomeState>(
         builder: (context, state) {
-          if (state is HomeLoading) {
+          if (state is HomeInitial || state is HomeLoading) {
             return Center(child: CircularProgressIndicator());
-          } else if (state is HomeSuccess) {
+          }
+          if (state is HomeSuccess) {
             String effectiveFrame = state.homeData.response.frameDesign;
 
             return SingleChildScrollView(
@@ -193,9 +194,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             );
-          } else if (state is HomeFailure) {
+          }
+          if (state is HomeFailure) {
             return ErrorView(
-              message: 'Somethink we wrong, please try again',
+              message: state.error,
               onRetry: () {
                 context.read<HomeBloc>().add(PerformHomeEvent(''));
               },

@@ -34,6 +34,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   }
 
   Future<void> startPayment(SubscriptionPlan plan) async {
+    final lang = AppLocalizations.of(context);
     setState(() => _loading = true);
 
     try {
@@ -73,7 +74,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         );
       }
     } catch (e) {
-      _showSnack("Something went wrong");
+      _showSnack(lang.somethingWrong);
     } finally {
       setState(() => _loading = false);
     }
@@ -145,7 +146,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           children: [
 
                             Text(
-                              data.title,
+                              lang.subscriptionPlans,
                               style: TextStyle(
                                 fontSize: 22,
                                 fontFamily: 'Poppins-Bold',
@@ -204,11 +205,12 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                             CrossAxisAlignment.start,
                             children: [
                               Text(
-                                selectedPlan
-                                    .subcriptionName,
+                                SubscriptionPlanCard.displayName(
+                                    context, selectedPlan),
                               ),
                               Text(
-                                selectedPlan.totalDays,
+                                SubscriptionPlanCard.displayDuration(
+                                    context, selectedPlan),
                               ),
                             ],
                           ),

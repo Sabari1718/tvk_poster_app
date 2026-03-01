@@ -195,8 +195,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         SizedBox(height: screenWidth * 0.099),
 
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
                               AppLocalizations.of(context).dontHaveAccount,

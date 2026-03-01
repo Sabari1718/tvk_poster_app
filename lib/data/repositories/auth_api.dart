@@ -4,35 +4,65 @@ import 'package:tvk_poster/core/constants/api_end_point_constants.dart';
 import 'package:tvk_poster/core/local_storage/local_storage_service.dart';
 import 'package:tvk_poster/core/service/dio_client.dart';
 import 'package:tvk_poster/data/models/app_basic_details.dart';
-import 'package:tvk_poster/data/models/login_model.dart';
 import 'package:tvk_poster/data/models/register_model.dart';
 
 class AuthApi {
   final Dio dio = DioClient.instance.dio;
   final FlutterSecureStorage secureStorage = FlutterSecureStorage();
 
-  /// ✅ LOGIN BYPASS + VALID TOKEN LOGIN
+  /// ✅ Real login API – uses Bearer token from response for all APIs
   Future authenticate(String number, String password) async {
     try {
-
-      /// get static token already fetched from server
-      String? staticToken =
-      await secureStorage.read(key: 'static_auth_token');
-
-      /// fallback if first launch
-      staticToken ??=
-      "Bearer HTRF35Poster90io@#Xcv100RF";
-
-      /// save as login token
-      await secureStorage.write(
-        key: 'auth_token',
-        value: staticToken,
+      final Response response = await dio.post(
+        ApiEndPointConstants.login,
+        data: {
+          'p1_mobile': number.trim(),
+          'p1_password': password,
+        },
+        options: Options(
+          headers: {
+            'poster_check': 'HTRF35Poster90io@#Xcv100RF',
+            'Content-Type': 'application/json',
+          },
+        ),
       );
+
+      final body = response.data;
+      if (body == null) {
+        return {"status": 0, "message": "Invalid response"};
+      }
+
+      if (body['status'] == 0) {
+        return {
+          "status": 0,
+          "message": body['message'] ?? "Login failed",
+        };
+      }
+
+      String? accessToken;
+      if (body['accesstoken'] != null) {
+        accessToken = body['accesstoken'].toString();
+      } else if (body['response'] is Map && body['response']['accesstoken'] != null) {
+        accessToken = body['response']['accesstoken'].toString();
+      }
+
+      if (accessToken == null || accessToken.isEmpty) {
+        return {"status": 0, "message": "No token in response"};
+      }
+
+      final bearerToken = accessToken.startsWith('Bearer ') ? accessToken : 'Bearer $accessToken';
+      await secureStorage.write(key: 'auth_token', value: bearerToken);
+      await secureStorage.write(key: 'static_auth_token', value: bearerToken);
 
       return {
         "status": 1,
-        "message": "Login Success",
+        "message": body['message'] ?? "Login Success",
       };
+    } on DioException catch (e) {
+      final msg = e.response?.data is Map
+          ? (e.response!.data['message'] ?? e.message ?? 'Login failed')
+          : (e.message ?? 'Login failed');
+      return {"status": 0, "message": msg.toString()};
     } catch (e) {
       print('Error in AuthApi: $e');
       return {"status": 0, "message": e.toString()};
@@ -94,12 +124,13 @@ class AuthApi {
       }
 
       if (body['status'] == 1) {
-        final userData = body['response'];
-
-        await secureStorage.write(
-          key: 'auth_token',
-          value: "Bearer ${userData['accesstoken']}",
-        );
+        final userData = body['response'] as Map<String, dynamic>?;
+        final rawToken = userData?['accesstoken']?.toString();
+        if (rawToken != null && rawToken.isNotEmpty) {
+          final bearerToken = rawToken.startsWith('Bearer ') ? rawToken : 'Bearer $rawToken';
+          await secureStorage.write(key: 'auth_token', value: bearerToken);
+          await secureStorage.write(key: 'static_auth_token', value: bearerToken);
+        }
 
         return {
           "status": 1,

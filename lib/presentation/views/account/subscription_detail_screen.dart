@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tvk_poster/core/constants/app_color_constants.dart';
+import 'package:tvk_poster/l10n/app_localizations.dart';
 import 'package:tvk_poster/presentation/blocs/payment_info/payment_info_bloc.dart';
 
 class SubscriptionDetailScreen extends StatelessWidget {
@@ -20,11 +21,12 @@ class SubscriptionDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lang = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Detail',
-          style: TextStyle(color: Colors.black, fontFamily: 'Poppins-Bold'),
+        title: Text(
+          lang.detail,
+          style: const TextStyle(color: Colors.black, fontFamily: 'Poppins-Bold'),
         ),
         backgroundColor: Colors.white,
         elevation: 0,
@@ -57,6 +59,7 @@ class BillInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lang = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -67,29 +70,30 @@ class BillInfoCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Billing Information',
-            style: TextStyle(
+          Text(
+            lang.billingInformation,
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w500,
               fontFamily: 'Poppins-Medium',
             ),
           ),
           const SizedBox(height: 24),
-          detailCard(Icons.subscriptions, 'Plan', details.planName),
+          detailCard(context, Icons.subscriptions, lang.plan, details.planName),
           const SizedBox(height: 14),
-          detailCard(Icons.payment, 'Amount Paid', '₹${details.amount}'),
+          detailCard(context, Icons.payment, lang.amountPaid, '₹${details.amount}'),
           const SizedBox(height: 14),
           detailCard(
+            context,
             Icons.date_range,
-            'Next Billing Date',
+            lang.nextBillingDate,
             details.nextBillDate,
           ),
           if (details.description.isNotEmpty) ...[
             const SizedBox(height: 14),
-            const Text(
-              'Description',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            Text(
+              lang.description,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             ...details.description
@@ -122,7 +126,7 @@ class BillInfoCard extends StatelessWidget {
     );
   }
 
-  Widget detailCard(IconData icon, String title, String value) {
+  Widget detailCard(BuildContext context, IconData icon, String title, String value) {
     return Row(
       children: [
         Container(

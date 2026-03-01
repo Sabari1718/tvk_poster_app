@@ -17,18 +17,26 @@ class HomeTitleSection extends StatelessWidget {
 
     return Row(
       children: [
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: isTablet ? 22 : 18,
-            fontFamily: 'Poppins-SemiBold',
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
+        Expanded(
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: isTablet ? 22 : 18,
+              fontFamily: 'Poppins-SemiBold',
+              fontWeight: FontWeight.bold,
+              color: Colors.black,
+            ),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
           ),
         ),
-        const Spacer(),
         TextButton(
           onPressed: onPress,
+          style: TextButton.styleFrom(
+            minimumSize: Size.zero,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
           child: Text(
             AppLocalizations.of(context).viewAll,
             style: TextStyle(fontSize: isTablet ? 18 : 16),

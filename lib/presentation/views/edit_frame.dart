@@ -808,14 +808,25 @@ class _FrameEditScreenState extends State<FrameEditScreen> {
 
     if (savedPath != null) {
       final file = File(savedPath);
-      if (file.existsSync()) {
-        profileImageNotifier.value = file;
+      if (await file.exists()) {
+        if (mounted) {
+          profileImageNotifier.value = file;
+        }
       }
     }
   }
 
-  _loadOverlayImages() {}
-}
-
-class _ {
+  Future<void> _loadOverlayImages() async {
+    final dir = await getApplicationDocumentsDirectory();
+    final List<File?> loaded = [];
+    for (int i = 0; i < 3; i++) {
+      final file = File('${dir.path}/overlay_$i.png');
+      loaded.add(await file.exists() ? file : null);
+    }
+    if (mounted) {
+      setState(() {
+        _overlayImages = loaded;
+      });
+    }
+  }
 }

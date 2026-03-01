@@ -15,34 +15,36 @@ class ErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (showAnimation)
-              Icon(
-                Icons.error_outline,
-                size: 120,
-                color: Colors.redAccent,
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (showAnimation)
+                Icon(
+                  Icons.error_outline,
+                  size: 120,
+                  color: Colors.redAccent,
+                ),
+
+              const SizedBox(height: 10),
+
+              // Message - exact error from API
+              SelectableText(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.black87,
+                ),
               ),
 
-            const SizedBox(height: 10),
+              const SizedBox(height: 20),
 
-            // Message
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 16,
-                color: Colors.black87,
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Retry Button
-            ElevatedButton(
+              // Retry Button
+              ElevatedButton(
               onPressed: onRetry,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.black,
@@ -59,7 +61,8 @@ class ErrorView extends StatelessWidget {
                 style: TextStyle(fontSize: 16, color: Colors.white),
               ),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );

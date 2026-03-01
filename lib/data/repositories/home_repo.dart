@@ -41,18 +41,30 @@ class HomeRepo {
         ),
       );
 
-      final apiResponse = response.data['response'];
+      final rawData = response.data;
+      final Map<String, dynamic> json;
+      if (rawData is List && rawData.isNotEmpty) {
+        final first = rawData.first;
+        json = first is Map
+            ? Map<String, dynamic>.from(first)
+            : <String, dynamic>{};
+      } else if (rawData is Map) {
+        json = Map<String, dynamic>.from(rawData);
+      } else {
+        json = <String, dynamic>{};
+      }
 
-      if (apiResponse['profile_info'] != null) {
+      final apiResponse = json['response'];
+      if (apiResponse is Map && apiResponse['profile_info'] != null) {
         await LocalStorageService().savePaymentStatus(
           apiResponse['profile_info']['payment_status']?.toString() ?? '0',
         );
       }
 
-      return HomeResponseModel.fromJson(response.data);
+      return HomeResponseModel.fromJson(json);
     } catch (e) {
       print('Error in getHomeData API: $e');
-      return null;
+      rethrow;
     }
   }
 

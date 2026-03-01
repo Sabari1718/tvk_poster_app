@@ -163,6 +163,12 @@ class _PosterDownloadScreenState extends State<PosterDownloadScreen> {
     final media = MediaQuery.of(context);
     final screenWidth = media.size.width;
     final isTablet = screenWidth > 600;
+    // Same as edit frame: poster area uses full available width (after padding)
+    const double horizontalPadding = 24.0; // 12 each side
+    final double availableWidth = screenWidth - horizontalPadding;
+    // Frame banner ratio (220/1024) - reserve height for poster + frame + buttons to avoid overflow
+    const double frameBannerRatio = 220 / 1024;
+    final double posterSectionHeight = availableWidth * (1 + frameBannerRatio) + 90;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -237,16 +243,18 @@ class _PosterDownloadScreenState extends State<PosterDownloadScreen> {
         child: Stack(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              padding: const EdgeInsets.only(left: 12, right: 12, bottom: 12, top: 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  BlocBuilder<PosterEditorCubit, Uint8List?>(
-                    builder: (context, cubitState) {
-                      return BlocBuilder<UserFrameBloc, UserFrameState>(
-                        builder: (context, frameState) {
-                          // Build the merged list
-                          List<_UnifiedFrame> allFrames = [];
+                  SizedBox(
+                    height: posterSectionHeight,
+                    child: BlocBuilder<PosterEditorCubit, Uint8List?>(
+                      builder: (context, cubitState) {
+                        return BlocBuilder<UserFrameBloc, UserFrameState>(
+                          builder: (context, frameState) {
+                            // Build the merged list
+                            List<_UnifiedFrame> allFrames = [];
 
                           // 1. Add Local Frames
                           for (var f in _localFrames) {
@@ -296,7 +304,7 @@ class _PosterDownloadScreenState extends State<PosterDownloadScreen> {
                             imageUrl: widget.imageUrl,
                             isTablet: isTablet,
                             frameUrl: frameUrl,
-                            screenWidth: screenWidth,
+                            screenWidth: availableWidth,
                             editedImageBytes: cubitState,
                             overlayImages: previewOverlays, // Pass to widget
 
@@ -492,15 +500,17 @@ class _PosterDownloadScreenState extends State<PosterDownloadScreen> {
                       );
                     },
                   ),
-                  const SizedBox(height: 14),
+                  ),
+                  const SizedBox(height: 10),
                   const Text(
                     'Frames',
                     style: TextStyle(
                       fontSize: 18,
                       fontFamily: 'Poppins-Medium',
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Expanded(
                     child: BlocBuilder<UserFrameBloc, UserFrameState>(
                       builder: (context, state) {
