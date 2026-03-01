@@ -1,0 +1,40 @@
+import 'package:flutter/material.dart';
+import 'package:tvk_poster/l10n/app_localizations.dart';
+
+class HomeTitleSection extends StatelessWidget {
+  final String title;
+  final VoidCallback onPress;
+
+  const HomeTitleSection({
+    super.key,
+    required this.title,
+    required this.onPress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width >= 600;
+
+    return Row(
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: isTablet ? 22 : 18,
+            fontFamily: 'Poppins-SemiBold',
+            fontWeight: FontWeight.bold,
+            color: Colors.black,
+          ),
+        ),
+        const Spacer(),
+        TextButton(
+          onPressed: onPress,
+          child: Text(
+            AppLocalizations.of(context).viewAll,
+            style: TextStyle(fontSize: isTablet ? 18 : 16),
+          ),
+        ),
+      ],
+    );
+  }
+}
